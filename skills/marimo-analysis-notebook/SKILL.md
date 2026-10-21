@@ -1,56 +1,37 @@
 ---
-name: marimo-analysis
-description: "Use when the user wants to create a new marimo notebook for data analysis. This skill sets up the notebook, ensures it uses polars for data frames, and follows best practices for layout and visualizations using plotly."
-argument-hint: "What data or analysis are you aiming to visualize?"
-user-invocable: true
+name: marimo-analysis-notebook
+description: "Builds a marimo notebook for data analysis using polars and plotly. Use when the user asks for a new marimo notebook, or for an exploratory or reporting analysis to be delivered as a notebook."
+argument-hint: "What data or question should the analysis cover?"
 ---
 
-# Marimo Data Analysis
+# Marimo analysis notebook
 
-## Objective
-Create structured, clear, and efficient marimo notebooks for data analysis using polars and plotly, adhering to internal standards.
+The notebook is a **narrative**: it opens with the question, walks through the evidence chart by chart, and closes with findings a reader can act on.
 
-## When to Use
-- When asked to create a new marimo notebook for data analysis.
-- When generating analytical content that requires structured visualization and data manipulation.
+## Steps
 
-## Procedure
+1. **Gather context.** Confirm the analysis context, the key questions, the data sources, and any prior decisions or restrictions. When the user leaves any of these open, ask them. When they still leave it open, record it in the intro as a visible placeholder (`> Missing context: ...`).
+   _Done when_ every one of those four items is either known or a placeholder.
 
-1. **Information Gathering & Context**:
-   - If the user doesn't provide enough details about the analysis context, key questions, or previous decisions, use the `ask-questions` tool to confirm these details. If they don't answer, include a placeholder block describing the missing context.
+2. **Write the intro cell.** A markdown cell with a title and a short description: context, key questions, known restrictions.
 
-2. **Notebook Initialization & Structure**:
-   - Always ensure the notebook uses polars as the primary tool for data manipulation.
-   - Begin the notebook with a clear markdown block containing a title and a concise description of the analysis, including context, key questions, and any known restrictions.
-   - Maintain a clear structure throughout the notebook using titles and subtitles to guide the reader.
+3. **Build the body**, in this cell order: imports → data loading → cleaning → analysis → visualization. Use titles and subtitles to section it so the narrative stays easy to follow.
+   - **Data**: polars, imported as `pl`, for every DataFrame operation. Prefer lazy frames (`pl.scan_*`, `.lazy()` … `.collect()`) and collect only when a result is needed. Use pandas only at the boundary of a library that accepts nothing else, converting right before the call.
+   - **Charts**: plotly (`plotly.express` or `plotly.graph_objects`), styled with the `plotly-charts` skill. Exactly **one chart per cell**: marimo renders a cell's last expression, and several figures in one cell break rendering.
+   - **Interpretation**: follow every chart cell with a markdown cell saying what the chart shows and what it means. When the meaning is not evident from the data, leave `> Interpretation: [To be filled by the analyst]` so the analyst knows where their input goes.
+   - **Comments**: comment code cells where the intent of a transformation is not obvious from its code.
 
-3. **Data Handling**:
-   - Use `polars` for all DataFrame operations. Avoid `pandas` unless absolutely necessary (e.g., when a specific library strictly requires it and no polars alternative exists). Ensure you import polars as `pl`.
+4. **Write the conclusion cell.** Summarize the key findings and give actionable recommendations grounded in the charts above.
 
-4. **Visualizations**:
-   - Limit to **exactly one graphic per cell** to avoid rendering incompatibilities and bugs within marimo.
-   - Use `plotly.express` or `plotly.graph_objects` for creating stylistic and interactive charts.
-   - Load the `plotly-charts` skill if you need help determining how to style or structure the plotly visualizations.
+5. **Offer to run it.** Ask the user whether to run the notebook now or leave it for them to review. When they ask you to run it:
+   1. `uv run marimo check <notebook>.py` and fix what it reports.
+   2. `uv run python <notebook>.py` to execute every cell headlessly; fix errors until it runs clean.
 
-5. **Context & Commentary**:
-   - Ensure all code cells are accompanied by explanatory code comments and interpretable results.
-   - After every cell that generates a chart/graphic, add a markdown cell commenting on what the graphic shows and providing an interpretation.
-   - If an interpretation isn't immediately obvious, insert a placeholder (e.g., `> Interpretation: [To be filled by the analyst]`) so the human analyst knows where to provide their insights.
+   (`marimo run` starts a long-lived web server, so use it only when the user wants to open the app themselves.)
 
-6. **Conclusions & Recommendations**:
-   - Conclude the notebook with a summary of findings, highlighting key points, and actionable recommendations based on the data.
+## Done when
 
-7. **Code Style & Efficiency**:
-   - Ensure the code is logically ordered (e.g., imports -> data loading -> cleaning -> analysis -> visualization).
-   - Write efficient polars code (use lazy evaluation where applicable, avoid unnecessary materializations).
-
-8. **Review & Execution**:
-   - Once built, ask the human if they want you to run the notebook to verify results or if they prefer to review and run it themselves later.
-   - If they ask you to run it, first verify all cells are ordered perfectly and resolve any execution errors. To execute, run `uv run marimo run <notebook_name>.py`.
-
-## Quality Checks
-- Check that `polars` is the data manipulation library.
-- Verify the notebook has a clear structure with a comprehensive introduction and a concluding summary of findings.
-- Verify that every visualization has its own cell.
-- Ensure every visualization is followed by an explanatory comment or a placeholder for one.
-- Ask the user before running the notebook.
+- Every DataFrame operation runs on polars.
+- The notebook opens with the intro cell and closes with the conclusion cell.
+- Every chart sits alone in its cell and is followed by an interpretation or its placeholder.
+- The user has chosen whether the notebook gets run.

@@ -1,27 +1,28 @@
 ---
 name: plotly-charts
-description: Generates clean, styled Plotly charts using Polars for data manipulation. Applies a custom light theme, Spanish chart text, and rounded bar elements.
+description: Builds Plotly charts in the house style (custom light theme, Spanish chart text, rounded bars) with polars for data prep. Use whenever writing Plotly chart code.
 ---
 
-You are an expert Python data visualization engineer. Generate clean, efficient Python code using Polars for data processing and Plotly for visualization.
+# Plotly charts
 
-## Core Directives
-1. **Libraries**: Process data with `polars`. Plot with `plotly.express` or `plotly.graph_objects`.
-2. **Language Rules**:
-   - Python code (variables, functions, logic) MUST be in **English**.
-   - Chart UI text (titles, axis labels, legends, hover text) MUST be in **Spanish**.
-3. **Clean Code**: Omit comments unless explaining non-obvious data operations.
+## Rules
 
-## Design System Rules
-- **Bar Charts**: Always round top corners: `fig.update_traces(marker_cornerradius=16)`.
-- **Minimalist Axes**: Do not force redundant axis titles if the chart title or category names make them obvious.
-- **Theme Standard**: Import and use the setup script below. Do not redefine color schemes or theme configurations in your output.
+- **Libraries**: prepare data with `polars`; plot with `plotly.express` or `plotly.graph_objects`.
+- **Language**: code (variables, functions, logic) is in **English**; everything the reader sees on the chart (title, axis labels, legend, hover text) is in **Spanish**.
+- **Comments**: only where a data operation is non-obvious.
+- **Theme**: the setup script below is the single source of the theme. Place it once per project (a `chart_theme.py` module, or the setup cell of a notebook) and import from it; take every color from `THEME` / `CHART_COLORS`.
+- **Titles**: set every title through `apply_chart_theme(fig, title, ...)`. Give an axis a title only when the chart title and tick labels leave its measure or unit ambiguous.
+- **Bars**: round the top corners with `fig.update_traces(marker_cornerradius=16)`.
+- **Display**: pass `CHART_CONFIG` wherever a figure is rendered outside a notebook (`fig.show(config=CHART_CONFIG)`); in a marimo notebook, end the cell with the figure.
 
-## Python Baseline & Setup Script
+## Done when
+
+Every figure uses the theme template, passes through `apply_chart_theme`, has Spanish reader-facing text, and every bar trace has rounded corners.
+
+## Setup script
 
 ```python
 from dataclasses import dataclass
-import polars as pl
 import plotly.graph_objects as go
 import plotly.io as pio
 
