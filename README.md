@@ -12,8 +12,14 @@ Agent skills I build and use day to day, mostly for data science work. Each skil
 
 ## Usage
 
-Copy or symlink a skill folder into your agent's skills directory, for example:
+Install with the [`skills`](https://skills.sh) CLI, then pick the skills and agents you want:
 
 ```bash
-ln -s "$PWD/skills/plotly-charts" ~/.claude/skills/plotly-charts
+npx skills add bastianbeckeru/skills
+```
+
+Install a single skill with `--skill`:
+
+```bash
+npx skills add bastianbeckeru/skills --skill plotly-charts
 ```
